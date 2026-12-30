@@ -162,7 +162,8 @@ public class DmHistoryRepositoryTests
         using var initial = repository.AcquireDatabaseLock();
         using var reacquired = await initial.ReacquireIfNeededAsync(
             connectionReopened: false,
-            transactionRestarted: true);
+            transactionRestarted: true,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         reacquired.Dispose();
 

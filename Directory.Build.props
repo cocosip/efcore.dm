@@ -27,7 +27,8 @@
     <PackageProjectUrl>$(DmRepositoryUrl)</PackageProjectUrl>
 
     <TargetFramework>$(DmTargetFramework)</TargetFramework>
-    <LangVersion>latest</LangVersion>
+    <!-- C# 13 is the language the EF Core 9 line was compiled with before the .NET 10 SDK. -->
+    <LangVersion>13.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -37,4 +38,3 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 </Project>
-
