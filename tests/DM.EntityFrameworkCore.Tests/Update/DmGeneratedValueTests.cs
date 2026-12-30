@@ -62,7 +62,7 @@ public class DmGeneratedValueTests
         var probe = new Probe { Name = "a" };
         context.Add(probe);
 
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(42, probe.Id);
     }

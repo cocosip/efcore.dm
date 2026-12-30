@@ -48,8 +48,11 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          # Every project of this branch targets the provider's framework, net8.0.
-          dotnet-version: 8.0.x
+          # The test projects use the .NET 10 SDK for Microsoft.Testing.Platform; the provider and
+          # samples target net8.0.
+          dotnet-version: |
+            10.0.x
+            8.0.x
 
       - name: Cache NuGet packages
         uses: actions/cache@v4
@@ -95,7 +98,8 @@ jobs:
         run: dotnet build tests/DM.EntityFrameworkCore.SpecificationTests -c Release
 
       - name: Skip ledger guard
-        run: dotnet test tests/DM.EntityFrameworkCore.SpecificationTests -c Release --no-build --filter "FullyQualifiedName~SkipLedgerTests"
+        working-directory: tests/DM.EntityFrameworkCore.SpecificationTests
+        run: dotnet test -c Release --no-build --filter "FullyQualifiedName~SkipLedgerTests"
 
       - name: Acceptance dry run
         run: dotnet run --project samples/DmProviderValidation -c Release --no-build -- --dry-run
@@ -110,7 +114,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: |
+            10.0.x
+            8.0.x
 
       - name: Pack, restore in an isolated cache and run the consumer
         shell: pwsh
@@ -149,7 +155,7 @@ jobs:
     steps:
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       - uses: actions/download-artifact@v4
         with:
@@ -190,7 +196,6 @@ jobs:
             --title "DM.EntityFrameworkCore $VERSION" \
             --generate-notes \
             "${flags[@]}" ./packages/*.nupkg
-
 
 
 

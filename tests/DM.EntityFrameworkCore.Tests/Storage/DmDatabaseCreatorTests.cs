@@ -43,7 +43,8 @@ public class DmDatabaseCreatorTests
         var connection = new FakeDmConnection { ScalarResult = 1 };
         await using var context = new ProbeContext(connection);
 
-        Assert.True(await context.GetService<IRelationalDatabaseCreator>().HasTablesAsync());
+        Assert.True(await context.GetService<IRelationalDatabaseCreator>().HasTablesAsync(
+            TestContext.Current.CancellationToken));
     }
 
     [Fact]

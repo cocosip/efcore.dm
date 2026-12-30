@@ -57,7 +57,7 @@ dotnet test DM.EntityFrameworkCore.sln                  # the unit and SQL shape
 dotnet run --project samples/DmProviderValidation -- --dry-run   # the acceptance model, its migration and its idempotent script
 pwsh -File scripts/package-smoke.ps1                     # packs, restores in an isolated cache and runs a consumer
 ```
-`global.json` pins SDK 8.0.404 on this branch: the 8.0 SDK binds C# 12, which is the compiler the EF Core 8 query pipeline expects, and it reads the classic `.sln` the branch uses.
+This branch uses a classic `.sln` and pins `LangVersion` 12.0 in `Directory.Build.props`, because C# 14 binds array `Contains` to `MemoryExtensions` instead of `Enumerable.Contains`, which the EF Core 8 query pipeline does not translate. The root `global.json` selects Microsoft.Testing.Platform for the .NET 10 SDK used to build and test the branch.
 
 Nothing above needs a Dameng instance. The live acceptance run does, and it takes the connection string from user secrets, the `ConnectionStrings__Dm` environment variable, or its first argument — in that order of specificity — so no credential has to sit in the repository:
 
@@ -93,7 +93,6 @@ The functional probe is the second live program and is not part of CI: `dotnet r
 ## Licence
 
 [MIT](LICENSE). MIT covers original code in this repository only. Third-party fragments are registered separately in [Provenance](docs/provenance.md).
-
 
 
 

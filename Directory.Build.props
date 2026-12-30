@@ -27,7 +27,8 @@
     <PackageProjectUrl>$(DmRepositoryUrl)</PackageProjectUrl>
 
     <TargetFramework>$(DmTargetFramework)</TargetFramework>
-    <LangVersion>latest</LangVersion>
+    <!-- C# 12 is the language the EF Core 8 query pipeline expects; C# 14 binds array Contains to MemoryExtensions. -->
+    <LangVersion>12.0</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -37,4 +38,3 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 </Project>
-
