@@ -64,7 +64,7 @@ public class DmConnectionTests
         var connection = new FakeDmConnection();
         await using var context = new ProbeContext(connection);
 
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(TestContext.Current.CancellationToken);
         Assert.Equal(ConnectionState.Open, connection.State);
 
         await context.Database.CloseConnectionAsync();

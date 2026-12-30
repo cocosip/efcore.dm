@@ -36,27 +36,27 @@ Every translation test places the expression in a position that requires server 
 
 | Branch | Package version | Test framework |
 |---|---|---|
-| `efcore/10.0` (EF Core 10) | `10.0.14` | xUnit v2 (`xunit.core` 2.9.3) |
-| `dev` (EF Core 10) | `10.0.14` | xUnit v2 |
-| `efcore/9.0` | `9.0.22` | xUnit v2 |
-| `efcore/8.0` | `8.0.0` (floor of `[8.0.0,9.0.0)`) | xUnit v2 |
-| EF Core 11 | `11.0.0-rc` | **xUnit v3** (`xunit.v3.assert` 4.x) |
+| `efcore/10.0` (EF Core 10) | `10.0.14` | Specification: xUnit v2 (`xunit.core` 2.9.3); unit: xUnit v3 (`xunit.v3` 4.0.4) |
+| `dev` (EF Core 10) | `10.0.14` | Specification: xUnit v2; unit: xUnit v3 |
+| `efcore/9.0` | `9.0.22` | Specification: xUnit v2; unit: xUnit v3 |
+| `efcore/8.0` | `8.0.0` (floor of `[8.0.0,9.0.0)`) | Specification: xUnit v2; unit: xUnit v3 |
+| EF Core 11 | `11.0.0-rc` | Specification and unit: **xUnit v3** (`xunit.v3` 4.x) |
 
 ### Dependency pinning
 
 The specification test package pins its own dependency versions, which must be honoured:
 
-- `xunit.core` and `xunit.assert` 2.9.3, `xunit.runner.visualstudio` 3.1.3 on the EF Core 8/9/10 branches
+- `xunit.core` and `xunit.assert` 2.9.3 on the EF Core 8/9/10 specification package; the specification project keeps `xunit` 2.9.3 with `xunit.runner.visualstudio` 3.1.3 and stays on VSTest, because the specification assemblies are compiled against xUnit v2
 - `NetTopologySuite` 2.6.0, `Newtonsoft.Json` 13.0.4
 - `Microsoft.CodeAnalysis.*` 5.0.0, `Mono.TextTemplating` 3.0.0
 
-Rule: the **specification test project** is exempt from central package management, because the EF Core test package pins `xunit.core` and `xunit.assert` at 2.9.3 and its own analysis and templating versions. The unit test project follows the central versions, since it inherits nothing from EF Core. Do not raise the specification test project's xunit versions independently of the EF Core version: they move together.
+Rule: the **specification test project** is exempt from central package management, because the EF Core test package pins `xunit.core` and `xunit.assert` at 2.9.3 and its own analysis and templating versions. It stays on xUnit v2 and VSTest until EF Core 11 moves the specification assemblies to xUnit v3; its own `global.json` selects `VSTest`, so the root `global.json` selecting Microsoft.Testing.Platform does not reject it. The unit test project follows the central versions and uses `xunit.v3` on Microsoft.Testing.Platform, since it inherits nothing from EF Core. Do not raise the specification test project's xunit versions independently of the EF Core version: they move together.
 
 `Microsoft.EntityFrameworkCore.Design` and `Microsoft.Extensions.Configuration.UserSecrets` are build and test tooling, never part of the package, so they follow the highest patch of the line through a floating version (`$(EfCoreToolingVersion)`, `10.0.*` here) rather than the dependency range: a range resolves its floor, and the `10.0.0` tooling pulls transitive packages NuGet audit reports as vulnerable. A floating version is answered by the restore, so a tooling patch needs no branch edit while the audit stays meaningful and `TreatWarningsAsErrors` keeps doing its job. The provider itself still compiles against the floor of the range, and the packed nuspec carries the range, so a consumer on any patch of the major can install the package. Central package management rejects a floating version unless `CentralPackageFloatingVersionsEnabled` is set, which `Directory.Packages.props` does.
 
 ### Test framework follows the EF Core version
 
-The test framework version is bound to the EF Core version and is not unified across the repository. EF Core 11 moved its specification assemblies from xUnit v2 to xUnit v3. The EF Core 11 branch migrates its specification test project to `xunit.v3` packages, the `Microsoft.Testing.Platform` runner, and the v3 assertion API, and converts `[ConditionalFact]` to `[Fact]` and `[ConditionalTheory]` to `[Theory]`.
+The specification test framework version is bound to the EF Core version and is not unified across the repository. The root `global.json` selects `Microsoft.Testing.Platform` for the unit test project, which uses `xunit.v3`. The specification test project remains on xUnit v2 with the VSTest runner, since the shipped EF Core 8/9/10 specification assemblies are compiled against xUnit v2; its own `global.json` selects `VSTest` and CI runs the skip ledger guard from that directory. EF Core 11 moved its specification assemblies from xUnit v2 to xUnit v3. The EF Core 11 branch migrates its specification test project to `xunit.v3` packages and the v3 assertion API and converts `[ConditionalFact]` to `[Fact]` and `[ConditionalTheory]` to `[Theory]`.
 
 ### Project structure
 
@@ -272,8 +272,6 @@ New T2 tests are written only when:
 - the code under test is a pure function in `Dialect/`.
 
 There is no coverage threshold and no test is written to raise coverage.
-
-
 
 
 

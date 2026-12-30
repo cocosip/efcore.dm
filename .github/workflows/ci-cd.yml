@@ -95,7 +95,8 @@ jobs:
         run: dotnet build tests/DM.EntityFrameworkCore.SpecificationTests -c Release
 
       - name: Skip ledger guard
-        run: dotnet test tests/DM.EntityFrameworkCore.SpecificationTests -c Release --no-build --filter "FullyQualifiedName~SkipLedgerTests"
+        working-directory: tests/DM.EntityFrameworkCore.SpecificationTests
+        run: dotnet test -c Release --no-build --filter "FullyQualifiedName~SkipLedgerTests"
 
       - name: Acceptance dry run
         run: dotnet run --project samples/DmProviderValidation -c Release --no-build -- --dry-run
@@ -190,8 +191,6 @@ jobs:
             --title "DM.EntityFrameworkCore $VERSION" \
             --generate-notes \
             "${flags[@]}" ./packages/*.nupkg
-
-
 
 
 
